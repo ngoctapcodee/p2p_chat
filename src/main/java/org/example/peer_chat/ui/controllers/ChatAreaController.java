@@ -952,23 +952,71 @@ public class ChatAreaController {
 
     @FXML
     public void onCallVoice() throws SocketException, LineUnavailableException {
+        if (currentGroupId != null && peer != null) {
+            peer.startGroupVoiceCall(currentGroupId, currentGroupName);
+            openGroupVoiceCallForCaller();
+            return;
+        }
         if (peer != null && selectedContact != null) {
             peer.startVoiceCall(selectedContact);
         }
-        // Bên A (người gọi): mở trực tiếp giao diện VoiceCall với trạng thái "Đang
-        // gọi..."
+        // Bên A (người gọi): mở trực tiếp giao diện VoiceCall với trạng thái "Đang gọi..."
         openVoiceCallForCaller();
+    }
+
+    private void openGroupVoiceCallForCaller() {
+        if (peer == null || currentGroupId == null) return;
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/group-voice-call.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.initModality(Modality.NONE);
+            stage.setTitle("Cuộc gọi thoại nhóm - " + currentGroupName);
+            stage.setScene(new Scene(root));
+
+            GroupVoiceCallController controller = loader.getController();
+            controller.init(peer, currentGroupId, currentGroupName, stage);
+
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
     private void onCallVideo() throws SocketException, LineUnavailableException {
+        if (currentGroupId != null && peer != null) {
+            peer.startGroupVideoCall(currentGroupId, currentGroupName);
+            openGroupVideoCallForCaller();
+            return;
+        }
         if (peer != null && selectedContact != null) {
             peer.startVideoCall(selectedContact);
             isCurrentCallVideo = true; // Đánh dấu là video call
         }
-        // Bên A (người gọi): mở trực tiếp giao diện VideoCall với trạng thái "Đang
-        // gọi..."
+        // Bên A (người gọi): mở trực tiếp giao diện VideoCall với trạng thái "Đang gọi..."
         openVideoCallForCaller();
+    }
+
+    private void openGroupVideoCallForCaller() {
+        if (peer == null || currentGroupId == null) return;
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/group-video-call.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.initModality(Modality.NONE);
+            stage.setTitle("Cuộc gọi Video nhóm - " + currentGroupName);
+            stage.setScene(new Scene(root));
+
+            GroupVideoCallController controller = loader.getController();
+            controller.init(peer, currentGroupId, currentGroupName, stage);
+
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML

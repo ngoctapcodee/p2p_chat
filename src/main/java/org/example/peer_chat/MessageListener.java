@@ -59,4 +59,24 @@ public interface MessageListener {
 
     default void onGroupFileReceived(String groupId, String from, String filename, String path, long size) {
     }
+
+    // ==== Group voice call callbacks ====
+    default void onIncomingGroupCall(String groupId, String groupName, String callerName, String callerIp, int callerVoicePort) {
+    }
+
+    default void onGroupCallMemberJoined(String groupId, String memberName, String memberIp, int memberVoicePort) {
+    }
+
+    default void onGroupCallMemberLeft(String groupId, String memberName) {
+    }
+
+    // ==== Group video call callbacks ====
+    default void onIncomingGroupVideoCall(String groupId, String groupName, String callerName, String callerIp, int callerVoicePort, int callerVideoPort) {
+    }
+
+    default void onGroupVideoCallMemberJoined(String groupId, String memberName, String memberIp, int memberVoicePort, int memberVideoPort) {
+    }
+
+    default void onGroupVideoCallMemberLeft(String groupId, String memberName) {
+    }
 }

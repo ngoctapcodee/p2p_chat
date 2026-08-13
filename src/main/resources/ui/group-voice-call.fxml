@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.geometry.Pos?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.example.peer_chat.ui.controllers.GroupVoiceCallController"
+      spacing="16" alignment="CENTER"
+      style="-fx-background-color: linear-gradient(to bottom right, #0f172a, #1e1b4b); -fx-padding: 24px; -fx-min-width: 380px; -fx-min-height: 480px;">
+
+    <!-- Top Header -->
+    <VBox alignment="CENTER" spacing="6">
+        <Label fx:id="groupNameLabel" text="Cuộc gọi nhóm" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" />
+        <Label fx:id="timerLabel" text="00:00" style="-fx-text-fill: #38bdf8; -fx-font-size: 14px; -fx-font-weight: 600;" />
+    </VBox>
+
+    <!-- Participants List -->
+    <VBox VBox.vgrow="ALWAYS" spacing="8" style="-fx-background-color: rgba(255, 255, 255, 0.05); -fx-background-radius: 16px; -fx-padding: 12px;">
+        <Label text="Thành viên đang tham gia:" style="-fx-text-fill: #94a3b8; -fx-font-size: 12px;" />
+        <ListView fx:id="membersListView" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent; -fx-control-inner-background: transparent; -fx-background-insets: 0;" />
+    </VBox>
+
+    <!-- Bottom Action Controls -->
+    <HBox alignment="CENTER" spacing="20">
+        <Button fx:id="micButton" onAction="#onToggleMic" style="-fx-background-color: #3b82f6; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon fx:id="micIcon" iconLiteral="fas-microphone" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+
+        <Button fx:id="speakerButton" onAction="#onToggleSpeaker" style="-fx-background-color: #3b82f6; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon fx:id="speakerIcon" iconLiteral="fas-volume-up" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+
+        <Button fx:id="leaveButton" onAction="#onLeaveCall" style="-fx-background-color: #ef4444; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon iconLiteral="fas-phone-slash" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+    </HBox>
+
+</VBox>

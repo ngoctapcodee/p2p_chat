@@ -6,6 +6,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.geometry.Pos?>
 <?import javafx.geometry.Insets?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
            fx:controller="org.example.peer_chat.ui.controllers.ChatAreaController"
@@ -14,8 +15,12 @@
     <children>
         <!-- Placeholder hiển thị khi chưa chọn cuộc trò chuyện nào -->
         <VBox fx:id="placeholderRoot" alignment="CENTER" spacing="12" StackPane.alignment="CENTER">
-            <Label text="🐰" styleClass="chat-placeholder-avatar" />
-            <Label text="Chọn một cuộc trò chuyện để bắt đầu 💬" styleClass="chat-placeholder-text" />
+            <Label styleClass="chat-placeholder-avatar">
+                <graphic>
+                    <FontIcon iconLiteral="fas-comments" iconSize="48" iconColor="#ec4899"/>
+                </graphic>
+            </Label>
+            <Label text="Chọn một cuộc trò chuyện để bắt đầu" styleClass="chat-placeholder-text" />
         </VBox>
 
         <!-- Chat chính: ẩn lúc khởi động, chỉ hiện khi đã chọn contact -->
@@ -29,10 +34,14 @@
             </padding>
 
             <!-- Left: avatar + name + status -->
-            <Label fx:id="contactAvatar" text="🐱" styleClass="chat-header-avatar" />
+            <Label fx:id="contactAvatar" styleClass="chat-header-avatar">
+                <graphic>
+                    <FontIcon iconLiteral="fas-user-circle" iconSize="32" iconColor="#ec4899"/>
+                </graphic>
+            </Label>
             <VBox>
                 <Label fx:id="contactName" text="Nguyễn Văn A" styleClass="chat-header-name" />
-                <Label fx:id="contactStatus" text="✨ Đang hoạt động" styleClass="chat-header-status" />
+                <Label fx:id="contactStatus" text="Đang hoạt động" styleClass="chat-header-status" />
             </VBox>
 
             <!-- Spacer and group management buttons -->
@@ -46,9 +55,21 @@
 
             <!-- Right: call / video / info buttons -->
             <HBox spacing="8" alignment="CENTER_RIGHT">
-                <Button fx:id="callButton" text="📞" onAction="#onCallVoice" styleClass="chat-call-btn" />
-                <Button fx:id="videoButton" text="🎥" onAction="#onCallVideo" styleClass="chat-video-btn" />
-                <Button fx:id="infoButton" text="ℹ" onAction="#onOpenInfoPanel" styleClass="chat-screen-btn" />
+                <Button fx:id="callButton" onAction="#onCallVoice" styleClass="chat-call-btn">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-phone-alt" iconSize="15" iconColor="#16a34a"/>
+                    </graphic>
+                </Button>
+                <Button fx:id="videoButton" onAction="#onCallVideo" styleClass="chat-video-btn">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-video" iconSize="15" iconColor="#2563eb"/>
+                    </graphic>
+                </Button>
+                <Button fx:id="infoButton" onAction="#onOpenInfoPanel" styleClass="chat-screen-btn">
+                    <graphic>
+                        <FontIcon iconLiteral="fas-info-circle" iconSize="15" iconColor="#6b21a8"/>
+                    </graphic>
+                </Button>
             </HBox>
         </HBox>
     </top>
@@ -72,16 +93,36 @@
             </padding>
 
             <!-- Left utility buttons: attach / image / emoji -->
-            <Button fx:id="attachButton" text="📎" onAction="#onAttachFile" styleClass="chat-util-btn" />
-            <Button fx:id="imageButton" text="🖼" onAction="#onSendImage" styleClass="chat-util-btn-blue" />
-            <Button fx:id="emojiButton" text="😊" styleClass="chat-util-btn-yellow" />
+            <Button fx:id="attachButton" onAction="#onAttachFile" styleClass="chat-util-btn">
+                <graphic>
+                    <FontIcon iconLiteral="fas-paperclip" iconSize="15" iconColor="#db2777"/>
+                </graphic>
+            </Button>
+            <Button fx:id="imageButton" onAction="#onSendImage" styleClass="chat-util-btn-blue">
+                <graphic>
+                    <FontIcon iconLiteral="fas-image" iconSize="15" iconColor="#2563eb"/>
+                </graphic>
+            </Button>
+            <Button fx:id="emojiButton" styleClass="chat-util-btn-yellow">
+                <graphic>
+                    <FontIcon iconLiteral="fas-smile" iconSize="15" iconColor="#b45309"/>
+                </graphic>
+            </Button>
 
             <!-- Message field expands -->
-            <TextField fx:id="messageField" promptText="Nhập tin nhắn... 💬" onKeyPressed="#onEnterPressed" styleClass="chat-input-field" HBox.hgrow="ALWAYS" />
+            <TextField fx:id="messageField" promptText="Nhập tin nhắn..." onKeyPressed="#onEnterPressed" styleClass="chat-input-field" HBox.hgrow="ALWAYS" />
 
             <!-- Right action buttons: send / voice -->
-            <Button fx:id="sendButton" text="➤" onAction="#onSendMessage" styleClass="chat-send-btn" />
-            <Button fx:id="voiceButton" text="🎙" onAction="#onStartVoiceMessage" styleClass="chat-voice-btn" />
+            <Button fx:id="sendButton" onAction="#onSendMessage" styleClass="chat-send-btn">
+                <graphic>
+                    <FontIcon iconLiteral="fas-paper-plane" iconSize="14" iconColor="#ffffff"/>
+                </graphic>
+            </Button>
+            <Button fx:id="voiceButton" onAction="#onStartVoiceMessage" styleClass="chat-voice-btn">
+                <graphic>
+                    <FontIcon iconLiteral="fas-microphone" iconSize="14" iconColor="#ffffff"/>
+                </graphic>
+            </Button>
         </HBox>
     </bottom>
         </BorderPane>

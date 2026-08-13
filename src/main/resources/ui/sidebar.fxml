@@ -6,6 +6,7 @@
 <?import javafx.scene.Scene?>
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.shape.Circle?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="org.example.peer_chat.ui.controllers.SidebarController"
       spacing="10" styleClass="sidebar-root"
@@ -13,7 +14,11 @@
 
     <!-- Header -->
     <HBox spacing="10" alignment="CENTER_LEFT" styleClass="sidebar-header">
-        <Label fx:id="userAvatar" text="🐱" styleClass="sidebar-avatar" />
+        <Label fx:id="userAvatar" styleClass="sidebar-avatar">
+            <graphic>
+                <FontIcon iconLiteral="fas-user-circle" iconSize="28" iconColor="#ec4899"/>
+            </graphic>
+        </Label>
         <VBox>
             <Label fx:id="userNameLabel" text="Current User" />
             <HBox alignment="CENTER_LEFT" spacing="5">
@@ -29,14 +34,26 @@
 
     <!-- Actions -->
     <VBox spacing="10" styleClass="sidebar-actions">
-        <Button fx:id="addFriendButton" text="Add Friend" onAction="#onAddFriend" styleClass="sidebar-action-primary" />
-        <Button fx:id="createGroupButton" text="Create Group" onAction="#onCreateGroup" styleClass="sidebar-action-secondary" />
-        <Button fx:id="editProfileButton" text="Edit Profile" onAction="#onEditProfile" styleClass="sidebar-action-tertiary" />
+        <Button fx:id="addFriendButton" text=" Add Friend" onAction="#onAddFriend" styleClass="sidebar-action-primary">
+            <graphic>
+                <FontIcon iconLiteral="fas-user-plus" iconSize="13" iconColor="#ffffff"/>
+            </graphic>
+        </Button>
+        <Button fx:id="createGroupButton" text=" Create Group" onAction="#onCreateGroup" styleClass="sidebar-action-secondary">
+            <graphic>
+                <FontIcon iconLiteral="fas-users" iconSize="13" iconColor="#ffffff"/>
+            </graphic>
+        </Button>
+        <Button fx:id="editProfileButton" text=" Edit Profile" onAction="#onEditProfile" styleClass="sidebar-action-tertiary">
+            <graphic>
+                <FontIcon iconLiteral="fas-user-edit" iconSize="13" iconColor="#ffffff"/>
+            </graphic>
+        </Button>
     </VBox>
 
     <!-- Inline Add Friend form (shown after clicking Add Friend) -->
     <HBox fx:id="addFriendForm" spacing="8" alignment="CENTER_LEFT" visible="false" managed="false" styleClass="sidebar-add-friend-form">
-        <TextField fx:id="friendIdField" promptText="Nhập ID bạn bè... 🐱" styleClass="sidebar-add-friend-field" />
+        <TextField fx:id="friendIdField" promptText="Nhập ID bạn bè..." styleClass="sidebar-add-friend-field" />
         <Button fx:id="addFriendConfirmButton" text="Thêm" onAction="#onConfirmAddFriend" styleClass="sidebar-add-friend-btn" />
     </HBox>
 

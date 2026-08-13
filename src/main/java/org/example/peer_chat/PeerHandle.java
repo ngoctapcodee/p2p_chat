@@ -24,6 +24,8 @@ public class PeerHandle {
     private final PeerDiscovery discovery;
     private VoiceEngine voiceEngine;
     private VideoEngine videoEngine;
+    private GroupVoiceEngine groupVoiceEngine;
+    private GroupVideoEngine groupVideoEngine;
 
     // cache: peerName -> "ip:tcpPort"
     private final Map<String, String> cachedPeers = new ConcurrentHashMap<>();
@@ -106,6 +108,148 @@ public class PeerHandle {
     // Expose video engine for UI controllers (e.g. VideoCallModalController)
     public VideoEngine getVideoEngineForUi() {
         return getVideoEngine();
+    }
+
+    public GroupVoiceEngine getGroupVoiceEngine() {
+        if (groupVoiceEngine == null) {
+            try {
+                int port = chooseRandomPort();
+                groupVoiceEngine = new GroupVoiceEngine(port);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return groupVoiceEngine;
+    }
+
+    // ===== GROUP VOICE CALL API =====
+    public void startGroupVoiceCall(String groupId, String groupName) {
+        try {
+            GroupVoiceEngine engine = getGroupVoiceEngine();
+            engine.start();
+            List<String> members = db.getGroupMembers(groupId);
+            String myIp = getLocalAddress();
+            String payload = "GROUP_CALL_INVITE|" + groupId + "|" + groupName + "|" + name + "|" + myIp + "|" + engine.getLocalPort();
+            for (String member : members) {
+                if (!member.equals(name)) {
+                    sendToByName(member, payload);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void acceptGroupVoiceCall(String groupId, String callerIp, int callerVoicePort) {
+        try {
+            GroupVoiceEngine engine = getGroupVoiceEngine();
+            engine.start();
+            engine.addParticipant(callerIp, callerVoicePort);
+
+            List<String> members = db.getGroupMembers(groupId);
+            String myIp = getLocalAddress();
+            String payload = "GROUP_CALL_JOIN|" + groupId + "|" + name + "|" + myIp + "|" + engine.getLocalPort();
+            for (String member : members) {
+                if (!member.equals(name)) {
+                    sendToByName(member, payload);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void leaveGroupVoiceCall(String groupId) {
+        try {
+            List<String> members = db.getGroupMembers(groupId);
+            String payload = "GROUP_CALL_LEAVE|" + groupId + "|" + name;
+            for (String member : members) {
+                if (!member.equals(name)) {
+                    sendToByName(member, payload);
+                }
+            }
+            if (groupVoiceEngine != null) {
+                groupVoiceEngine.stop();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public GroupVideoEngine getGroupVideoEngine() {
+        if (groupVideoEngine == null) {
+            try {
+                int port = chooseRandomPort();
+                groupVideoEngine = new GroupVideoEngine(name, port);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+        return groupVideoEngine;
+    }
+
+    // ===== GROUP VIDEO CALL API =====
+    public void startGroupVideoCall(String groupId, String groupName) {
+        try {
+            GroupVoiceEngine vEngine = getGroupVoiceEngine();
+            vEngine.start();
+            GroupVideoEngine vidEngine = getGroupVideoEngine();
+            vidEngine.start();
+
+            List<String> members = db.getGroupMembers(groupId);
+            String myIp = getLocalAddress();
+            String payload = "GROUP_VIDEO_CALL_INVITE|" + groupId + "|" + groupName + "|" + name + "|" + myIp + "|" + vEngine.getLocalPort() + "|" + vidEngine.getLocalPort();
+            for (String member : members) {
+                if (!member.equals(name)) {
+                    sendToByName(member, payload);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void acceptGroupVideoCall(String groupId, String callerIp, int callerVoicePort, int callerVideoPort) {
+        try {
+            GroupVoiceEngine vEngine = getGroupVoiceEngine();
+            vEngine.start();
+            vEngine.addParticipant(callerIp, callerVoicePort);
+
+            GroupVideoEngine vidEngine = getGroupVideoEngine();
+            vidEngine.start();
+            vidEngine.addParticipant(callerIp, callerVideoPort);
+
+            List<String> members = db.getGroupMembers(groupId);
+            String myIp = getLocalAddress();
+            String payload = "GROUP_VIDEO_CALL_JOIN|" + groupId + "|" + name + "|" + myIp + "|" + vEngine.getLocalPort() + "|" + vidEngine.getLocalPort();
+            for (String member : members) {
+                if (!member.equals(name)) {
+                    sendToByName(member, payload);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void leaveGroupVideoCall(String groupId) {
+        try {
+            List<String> members = db.getGroupMembers(groupId);
+            String payload = "GROUP_VIDEO_CALL_LEAVE|" + groupId + "|" + name;
+            for (String member : members) {
+                if (!member.equals(name)) {
+                    sendToByName(member, payload);
+                }
+            }
+            if (groupVoiceEngine != null) {
+                groupVoiceEngine.stop();
+            }
+            if (groupVideoEngine != null) {
+                groupVideoEngine.stop();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private int chooseRandomPort() {
@@ -193,8 +337,8 @@ public class PeerHandle {
      * Yêu cầu: members.size() >= 2 để tổng thành viên (kể cả owner) >= 3.
      */
     public String createGroupWithInvites(String groupName, List<String> members) {
-        if (members == null || members.size() < 2) {
-            System.out.println("[Group] Need at least 2 members besides owner to create group");
+        if (members == null || members.isEmpty()) {
+            System.out.println("[Group] Need at least 1 member besides owner to create group");
             return null;
         }
 
@@ -622,6 +766,98 @@ public class PeerHandle {
             if (p.length >= 2 && listener != null) {
                 String peerName = p[1];
                 listener.onRemoteVideoOff(peerName);
+            }
+            return;
+        }
+
+        // ==== GROUP VOICE CALL SIGNALING ====
+        if (message != null && message.startsWith("GROUP_CALL_INVITE|")) {
+            String[] p = message.split("\\|", 6);
+            if (p.length >= 6 && listener != null) {
+                String groupId = p[1];
+                String groupName = p[2];
+                String callerName = p[3];
+                String callerIp = p[4];
+                int callerVoicePort = Integer.parseInt(p[5]);
+                listener.onIncomingGroupCall(groupId, groupName, callerName, callerIp, callerVoicePort);
+            }
+            return;
+        }
+
+        if (message != null && message.startsWith("GROUP_CALL_JOIN|")) {
+            String[] p = message.split("\\|", 5);
+            if (p.length >= 5) {
+                String groupId = p[1];
+                String memberName = p[2];
+                String memberIp = p[3];
+                int memberVoicePort = Integer.parseInt(p[4]);
+                if (!memberName.equals(name) && groupVoiceEngine != null) {
+                    groupVoiceEngine.addParticipant(memberIp, memberVoicePort);
+                }
+                if (listener != null) {
+                    listener.onGroupCallMemberJoined(groupId, memberName, memberIp, memberVoicePort);
+                }
+            }
+            return;
+        }
+
+        if (message != null && message.startsWith("GROUP_CALL_LEAVE|")) {
+            String[] p = message.split("\\|", 3);
+            if (p.length >= 3) {
+                String groupId = p[1];
+                String memberName = p[2];
+                if (groupVoiceEngine != null) {
+                    // Participant leave
+                }
+                if (listener != null) {
+                    listener.onGroupCallMemberLeft(groupId, memberName);
+                }
+            }
+            return;
+        }
+
+        // ==== GROUP VIDEO CALL SIGNALING ====
+        if (message != null && message.startsWith("GROUP_VIDEO_CALL_INVITE|")) {
+            String[] p = message.split("\\|", 7);
+            if (p.length >= 7 && listener != null) {
+                String groupId = p[1];
+                String groupName = p[2];
+                String callerName = p[3];
+                String callerIp = p[4];
+                int callerVoicePort = Integer.parseInt(p[5]);
+                int callerVideoPort = Integer.parseInt(p[6]);
+                listener.onIncomingGroupVideoCall(groupId, groupName, callerName, callerIp, callerVoicePort, callerVideoPort);
+            }
+            return;
+        }
+
+        if (message != null && message.startsWith("GROUP_VIDEO_CALL_JOIN|")) {
+            String[] p = message.split("\\|", 6);
+            if (p.length >= 6) {
+                String groupId = p[1];
+                String memberName = p[2];
+                String memberIp = p[3];
+                int memberVoicePort = Integer.parseInt(p[4]);
+                int memberVideoPort = Integer.parseInt(p[5]);
+                if (!memberName.equals(name)) {
+                    if (groupVoiceEngine != null) groupVoiceEngine.addParticipant(memberIp, memberVoicePort);
+                    if (groupVideoEngine != null) groupVideoEngine.addParticipant(memberIp, memberVideoPort);
+                }
+                if (listener != null) {
+                    listener.onGroupVideoCallMemberJoined(groupId, memberName, memberIp, memberVoicePort, memberVideoPort);
+                }
+            }
+            return;
+        }
+
+        if (message != null && message.startsWith("GROUP_VIDEO_CALL_LEAVE|")) {
+            String[] p = message.split("\\|", 3);
+            if (p.length >= 3) {
+                String groupId = p[1];
+                String memberName = p[2];
+                if (listener != null) {
+                    listener.onGroupVideoCallMemberLeft(groupId, memberName);
+                }
             }
             return;
         }

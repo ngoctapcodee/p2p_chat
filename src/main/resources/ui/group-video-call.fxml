@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.geometry.Pos?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="org.example.peer_chat.ui.controllers.GroupVideoCallController"
+      spacing="16" alignment="CENTER"
+      style="-fx-background-color: linear-gradient(to bottom right, #0f172a, #1e1b4b); -fx-padding: 20px; -fx-min-width: 680px; -fx-min-height: 520px;">
+
+    <!-- Top Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label fx:id="groupNameLabel" text="Cuộc gọi video nhóm" style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;" />
+        <HBox HBox.hgrow="ALWAYS" />
+        <Label fx:id="timerLabel" text="00:00" style="-fx-text-fill: #38bdf8; -fx-font-size: 14px; -fx-font-weight: 600;" />
+    </HBox>
+
+    <!-- Video Tiles Grid -->
+    <FlowPane fx:id="videoGridPane" hgap="12" vgap="12" alignment="CENTER" VBox.vgrow="ALWAYS"
+              style="-fx-background-color: rgba(255, 255, 255, 0.04); -fx-background-radius: 16px; -fx-padding: 16px;">
+        <!-- Dynamic video tiles loaded per participant -->
+    </FlowPane>
+
+    <!-- Bottom Controls -->
+    <HBox alignment="CENTER" spacing="20">
+        <Button fx:id="micButton" onAction="#onToggleMic" style="-fx-background-color: #3b82f6; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon fx:id="micIcon" iconLiteral="fas-microphone" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+
+        <Button fx:id="camButton" onAction="#onToggleCam" style="-fx-background-color: #3b82f6; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon fx:id="camIcon" iconLiteral="fas-video" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+
+        <Button fx:id="speakerButton" onAction="#onToggleSpeaker" style="-fx-background-color: #3b82f6; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon fx:id="speakerIcon" iconLiteral="fas-volume-up" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+
+        <Button fx:id="leaveButton" onAction="#onLeaveCall" style="-fx-background-color: #ef4444; -fx-background-radius: 50%; -fx-min-width: 48px; -fx-min-height: 48px; -fx-cursor: hand;">
+            <graphic>
+                <FontIcon iconLiteral="fas-phone-slash" iconSize="18" iconColor="white" />
+            </graphic>
+        </Button>
+    </HBox>
+
+</VBox>

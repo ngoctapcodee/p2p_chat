@@ -220,15 +220,19 @@ public class SidebarController {
             return;
         }
 
-        // Lấy danh sách user đang online (trừ chính mình)
-        List<String> online = new ArrayList<>();
-        for (Map.Entry<String, Boolean> e : userOnlineStatus.entrySet()) {
-            if (Boolean.TRUE.equals(e.getValue()) && !e.getKey().equals(currentUser)) {
-                online.add(e.getKey());
+        // Lấy danh sách tất cả bạn bè (trừ chính mình)
+        List<String> candidates = new ArrayList<>();
+        for (String u : allUsers) {
+            if (!u.equals(currentUser)) {
+                candidates.add(u);
             }
         }
 
-        // Cho phép tạo nhóm ngay cả khi ít người online (owner vẫn có thể chat/lưu)
+        if (candidates.isEmpty()) {
+            Alert alert = new Alert(AlertType.INFORMATION, "Chưa có bạn bè nào trong danh sách.");
+            alert.showAndWait();
+            return;
+        }
 
         // Dialog chọn thành viên + tên nhóm
         Dialog<List<String>> dialog = new Dialog<>();
@@ -246,8 +250,10 @@ public class SidebarController {
         box.getChildren().addAll(new Label("Tên nhóm:"), nameField, new Label("Thành viên:"));
 
         List<CheckBox> checkBoxes = new ArrayList<>();
-        for (String u : online) {
-            CheckBox cb = new CheckBox(u);
+        for (String u : candidates) {
+            boolean isOnline = Boolean.TRUE.equals(userOnlineStatus.get(u));
+            CheckBox cb = new CheckBox(u + (isOnline ? " (Online)" : " (Offline)"));
+            cb.setUserData(u);
             checkBoxes.add(cb);
             box.getChildren().add(cb);
         }
@@ -259,7 +265,7 @@ public class SidebarController {
                 List<String> selected = new ArrayList<>();
                 for (CheckBox cb : checkBoxes) {
                     if (cb.isSelected()) {
-                        selected.add(cb.getText());
+                        selected.add((String) cb.getUserData());
                     }
                 }
                 return selected;

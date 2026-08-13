@@ -451,6 +451,132 @@ public class MainController implements MessageListener {
         });
     }
 
+    @Override
+    public void onIncomingGroupCall(String groupId, String groupName, String callerName, String callerIp, int callerVoicePort) {
+        SoundManager.getInstance().playIncomingCallSound();
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "", ButtonType.OK, ButtonType.CANCEL);
+            alert.setTitle("Cuộc gọi nhóm đến");
+            alert.setHeaderText(callerName + " đang khởi tạo cuộc gọi thoại nhóm \"" + groupName + "\"");
+            alert.setContentText("Bạn có muốn tham gia cuộc gọi thoại nhóm không?");
+
+            Button ok = (Button) alert.getDialogPane().lookupButton(ButtonType.OK);
+            Button cancel = (Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL);
+            ok.setText("Tham gia");
+            cancel.setText("Từ chối");
+
+            alert.showAndWait().ifPresent(result -> {
+                SoundManager.getInstance().stopIncomingCallSound();
+                if (result == ButtonType.OK && peer != null) {
+                    peer.acceptGroupVoiceCall(groupId, callerIp, callerVoicePort);
+                    showGroupVoiceCallWindow(groupId, groupName);
+                }
+            });
+        });
+    }
+
+    @Override
+    public void onGroupCallMemberJoined(String groupId, String memberName, String memberIp, int memberVoicePort) {
+        Platform.runLater(() -> {
+            GroupVoiceCallController active = GroupVoiceCallController.getActiveInstance();
+            if (active != null) {
+                active.addMember(memberName);
+            }
+        });
+    }
+
+    @Override
+    public void onGroupCallMemberLeft(String groupId, String memberName) {
+        Platform.runLater(() -> {
+            GroupVoiceCallController active = GroupVoiceCallController.getActiveInstance();
+            if (active != null) {
+                active.removeMember(memberName);
+            }
+        });
+    }
+
+    public void showGroupVoiceCallWindow(String groupId, String groupName) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/group-voice-call.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.initModality(Modality.NONE);
+            stage.setTitle("Cuộc gọi nhóm - " + groupName);
+            stage.setScene(new Scene(root));
+
+            GroupVoiceCallController controller = loader.getController();
+            controller.init(peer, groupId, groupName, stage);
+
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onIncomingGroupVideoCall(String groupId, String groupName, String callerName, String callerIp, int callerVoicePort, int callerVideoPort) {
+        SoundManager.getInstance().playIncomingCallSound();
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "", ButtonType.OK, ButtonType.CANCEL);
+            alert.setTitle("Cuộc gọi video nhóm đến");
+            alert.setHeaderText(callerName + " đang khởi tạo cuộc gọi video nhóm \"" + groupName + "\"");
+            alert.setContentText("Bạn có muốn tham gia cuộc gọi video nhóm không?");
+
+            Button ok = (Button) alert.getDialogPane().lookupButton(ButtonType.OK);
+            Button cancel = (Button) alert.getDialogPane().lookupButton(ButtonType.CANCEL);
+            ok.setText("Tham gia");
+            cancel.setText("Từ chối");
+
+            alert.showAndWait().ifPresent(result -> {
+                SoundManager.getInstance().stopIncomingCallSound();
+                if (result == ButtonType.OK && peer != null) {
+                    peer.acceptGroupVideoCall(groupId, callerIp, callerVoicePort, callerVideoPort);
+                    showGroupVideoCallWindow(groupId, groupName);
+                }
+            });
+        });
+    }
+
+    @Override
+    public void onGroupVideoCallMemberJoined(String groupId, String memberName, String memberIp, int memberVoicePort, int memberVideoPort) {
+        Platform.runLater(() -> {
+            GroupVideoCallController active = GroupVideoCallController.getActiveInstance();
+            if (active != null) {
+                // Member joined
+            }
+        });
+    }
+
+    @Override
+    public void onGroupVideoCallMemberLeft(String groupId, String memberName) {
+        Platform.runLater(() -> {
+            GroupVideoCallController active = GroupVideoCallController.getActiveInstance();
+            if (active != null) {
+                active.removeMember(memberName);
+            }
+        });
+    }
+
+    public void showGroupVideoCallWindow(String groupId, String groupName) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/group-video-call.fxml"));
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.initModality(Modality.NONE);
+            stage.setTitle("Cuộc gọi Video nhóm - " + groupName);
+            stage.setScene(new Scene(root));
+
+            GroupVideoCallController controller = loader.getController();
+            controller.init(peer, groupId, groupName, stage);
+
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     private void startSidebarAutoRefresh() {
         Thread t = new Thread(() -> {
             while (peer != null) {
