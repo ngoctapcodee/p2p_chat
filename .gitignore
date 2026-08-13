@@ -39,3 +39,4 @@ build/
 
 ### Mac OS ###
 .DS_Storechat_history.db
+chat_history.db
